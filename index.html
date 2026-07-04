@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>تكرار - حفظ القرآن</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تكرار">
+<meta name="theme-color" content="#1A4A2E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
+:root {
+  --gold:#C8A951; --gold-light:#E8C97A; --gold-dark:#8B7235;
+  --gd:#1A4A2E; --gm:#2D6B47; --gl:#4A9B6F;
+  --cream:#FAF6EE; --cream-dark:#F0E8D5;
+  --white:#fff; --td:#1A2A1A; --tl:#7A9A7A;
+  --shadow:rgba(26,74,46,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Naskh Arabic','Amiri',serif;background:var(--cream);color:var(--td);min-height:100vh;direction:rtl;overflow:hidden}
+.screen{display:none;flex-direction:column;position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+/* SPLASH */
+#splash{background:linear-gradient(160deg,var(--gd),var(--gm) 60%,#3A7A52);align-items:center;justify-content:center}
+.s-logo{display:flex;flex-direction:column;align-items:center;gap:20px;animation:up .8s ease}
+.s-circle{width:130px;height:130px;background:#fff;border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:16px}
+.s-inner{width:100%;height:100%;border:3px solid var(--gold);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.s-dot{width:10px;height:10px;background:var(--gl);border-radius:50%;position:absolute;top:-5px;left:10px}
+.s-ar{font-size:28px;font-weight:700;color:var(--gd);font-family:'Amiri',serif}
+.s-title{color:#fff;font-size:28px;font-weight:700;text-align:center}
+.s-sub{color:var(--gold-light);font-size:16px;text-align:center}
+.s-bism{color:rgba(255,255,255,.7);font-size:13px;font-family:'Amiri',serif}
+.s-btn{background:var(--gold);color:var(--gd);border:none;border-radius:50px;padding:16px 60px;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(200,169,81,.4)}
+/* TOPBAR */
+.topbar{background:linear-gradient(135deg,var(--gd),var(--gm));padding:16px 20px 20px;flex-shrink:0;position:relative}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.tbrow{display:flex;align-items:center;justify-content:space-between}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.tb-box{width:40px;height:40px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gd);font-family:'Amiri',serif;border:2px solid var(--gold)}
+.tb-t{color:#fff;font-size:20px;font-weight:700}
+.tb-s{color:var(--gold-light);font-size:12px}
+.ib{background:rgba(255,255,255,.15);border:none;border-radius:50%;width:40px;height:40px;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.greet{margin-top:16px;padding:14px 16px;background:rgba(255,255,255,.1);border-radius:14px;border:1px solid rgba(200,169,81,.3)}
+.greet-t{color:#fff;font-size:15px}
+.greet-a{color:var(--gold-light);font-size:13px;margin-top:4px;font-family:'Amiri',serif}
+/* SCROLL */
+.sc{flex:1;overflow-y:auto;padding-bottom:85px;-webkit-overflow-scrolling:touch}
+/* STATS */
+.stats{display:flex;gap:12px;padding:16px 16px 0}
+.stat{flex:1;background:#fff;border-radius:16px;padding:14px 12px;text-align:center;box-shadow:0 2px 12px var(--shadow);border:1px solid rgba(200,169,81,.15)}
+.stat-n{font-size:24px;font-weight:700;color:var(--gd)}
+.stat-l{font-size:11px;color:var(--tl);margin-top:2px}
+/* SECTION */
+.sh{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.st{font-size:17px;font-weight:700;color:var(--td)}
+.sl{font-size:13px;color:var(--gm);cursor:pointer}
+/* PROGRESS CARD */
+.pc{margin:0 16px 8px;background:linear-gradient(135deg,var(--gd),var(--gm));border-radius:20px;padding:20px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(26,74,46,.3);cursor:pointer}
+.pc-t{color:var(--gold-light);font-size:13px}
+.pc-s{color:#fff;font-size:20px;font-weight:700;margin:4px 0}
+.pc-d{color:rgba(255,255,255,.7);font-size:13px}
+.pb{margin-top:14px;background:rgba(255,255,255,.2);border-radius:100px;height:8px}
+.pbf{height:8px;border-radius:100px;background:linear-gradient(90deg,var(--gold-light),var(--gold))}
+.pp{color:var(--gold-light);font-size:13px;margin-top:6px}
+.pcb{position:absolute;left:20px;top:50%;transform:translateY(-50%);background:var(--gold);border:none;border-radius:50px;padding:10px 18px;color:var(--gd);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+/* MINI CARDS */
+.cs{display:flex;gap:12px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.cs::-webkit-scrollbar{display:none}
+.mc{flex:0 0 150px;background:#fff;border-radius:16px;padding:16px 14px;box-shadow:0 2px 12px var(--shadow);border:1px solid rgba(200,169,81,.15);cursor:pointer;position:relative;overflow:hidden}
+.mc-i{font-size:24px;margin-bottom:8px}
+.mc-t{font-size:14px;font-weight:700;color:var(--td)}
+.mc-s{font-size:11px;color:var(--tl);margin-top:3px}
+.mc-b{position:absolute;top:10px;left:10px;background:var(--gm);color:#fff;border-radius:20px;padding:2px 8px;font-size:10px}
+/* SURAH LIST */
+.sl-list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.si{background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px var(--shadow);cursor:pointer;border:1px solid transparent}
+.si:active{border-color:var(--gold-light)}
+.sn{width:42px;height:42px;background:var(--cream-dark);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--gd);flex-shrink:0}
+.sn.m{background:linear-gradient(135deg,var(--gm),var(--gl));color:#fff}
+.sn.ip{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--gd)}
+.si-info{flex:1}
+.si-name{font-size:17px;font-weight:700;color:var(--td)}
+.si-ay{font-size:12px;color:var(--tl)}
+.si-ar{font-family:'Amiri',serif;font-size:22px;color:var(--gold-dark)}
+.spm{margin-top:4px;background:var(--cream-dark);border-radius:100px;height:3px}
+.spmf{height:3px;border-radius:100px;background:var(--gl)}
+/* MEMORIZE */
+.mtbar{background:linear-gradient(135deg,var(--gd),var(--gm));padding:16px 20px;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.bb{background:rgba(255,255,255,.2);border:none;border-radius:50%;width:38px;height:38px;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ===== AUDIO PLAYER ===== */
+.player{margin:16px;background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 20px var(--shadow)}
+.player-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.play-btn{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--gm),var(--gl));border:none;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(45,107,71,.4);transition:all .2s}
+.play-btn.playing{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--gd)}
+.player-info{flex:1}
+.player-reciter{font-size:15px;font-weight:700;color:var(--td)}
+.player-ayah{font-size:12px;color:var(--tl);margin-top:2px}
+.player-status{font-size:12px;color:var(--gm);margin-top:4px;font-weight:600}
+.progress-wrap{position:relative;height:6px;background:var(--cream-dark);border-radius:100px;cursor:pointer;margin-bottom:8px}
+.progress-fill{height:6px;border-radius:100px;background:linear-gradient(90deg,var(--gm),var(--gl));width:0%;transition:width .5s linear}
+.progress-thumb{position:absolute;top:50%;width:16px;height:16px;background:var(--gm);border-radius:50%;transform:translate(-50%,-50%);left:0%;box-shadow:0 2px 6px rgba(45,107,71,.4);transition:left .5s linear}
+.time-row{display:flex;justify-content:space-between;font-size:12px;color:var(--tl)}
+.repeat-select{display:flex;gap:8px;flex-wrap:wrap}
+.rsel-btn{flex:1;min-width:60px;padding:8px 4px;border-radius:12px;border:2px solid var(--cream-dark);background:#fff;font-size:13px;font-weight:700;color:var(--td);cursor:pointer;font-family:inherit;text-align:center;transition:all .2s}
+.rsel-btn.active{border-color:var(--gm);background:rgba(45,107,71,.08);color:var(--gm)}
+.player-label{font-size:13px;color:var(--tl);margin-bottom:10px}
+
+/* AYAH CARD */
+.ac{margin:0 16px;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 4px 20px var(--shadow);text-align:center}
+.an{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:50%;font-size:13px;font-weight:700;color:var(--gd);margin-bottom:16px}
+.at{font-family:'Amiri',serif;font-size:26px;line-height:1.8;color:var(--td);text-align:justify;direction:rtl}
+.atr{font-size:14px;color:var(--tl);margin-top:14px;line-height:1.6}
+
+/* REPEAT DOTS */
+.rc{margin:16px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 20px var(--shadow)}
+.rl{font-size:14px;color:var(--tl);text-align:center;margin-bottom:14px}
+.rrow{display:flex;align-items:center;justify-content:center;gap:20px}
+.rb{width:48px;height:48px;border-radius:50%;border:2px solid var(--gm);background:#fff;color:var(--gm);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rb:active{background:var(--gm);color:#fff}
+.rcount{font-size:40px;font-weight:700;color:var(--gd);min-width:60px;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--cream-dark);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--tl);font-weight:700}
+.dot.done{background:var(--gm);color:#fff}
+.dot.cur{background:var(--gold);color:var(--gd)}
+/* ACTIONS */
+.acts{display:flex;gap:12px;padding:16px}
+.ab{flex:1;border:none;border-radius:16px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.ab.pr{background:linear-gradient(135deg,var(--gm),var(--gl));color:#fff}
+.ab.se{background:var(--gold);color:var(--gd)}
+.ab.ou{background:#fff;color:var(--gd);border:2px solid var(--cream-dark)}
+/* RECITER SELECT */
+.reciter-list{display:flex;flex-direction:column;gap:8px;margin:0 16px 16px}
+.reciter-item{background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px var(--shadow);cursor:pointer;border:2px solid transparent}
+.reciter-item.selected{border-color:var(--gm);background:rgba(45,107,71,.04)}
+.reciter-icon{font-size:24px;flex-shrink:0}
+.reciter-name{font-size:15px;font-weight:700;color:var(--td)}
+.reciter-style{font-size:12px;color:var(--tl)}
+.reciter-check{margin-right:auto;color:var(--gm);font-size:20px}
+/* SCHEDULE */
+.sb{margin:0 16px 12px;padding:16px;background:linear-gradient(135deg,#FF6B35,#F7931E);border-radius:18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 16px rgba(255,107,53,.3)}
+.scard{margin:0 16px 12px;background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px var(--shadow)}
+.ti{display:flex;align-items:center;gap:12px;padding:12px;background:var(--cream);border-radius:12px;margin-top:10px}
+.tc{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:none}
+.tc.dn{background:var(--gm);color:#fff}
+.tc.pn{background:#fff;border:2px solid var(--cream-dark);color:transparent}
+/* SEARCH */
+.srch{margin:0 16px 16px;background:#fff;border-radius:14px;display:flex;align-items:center;gap:10px;padding:12px 16px;box-shadow:0 2px 8px var(--shadow);border:1.5px solid var(--cream-dark)}
+.srch input{flex:1;border:none;outline:none;font-size:15px;font-family:inherit;color:var(--td);background:transparent;direction:rtl}
+.ftabs{display:flex;gap:8px;padding:0 16px 16px;overflow-x:auto;scrollbar-width:none}
+.ftab{padding:8px 16px;border-radius:50px;font-size:13px;white-space:nowrap;cursor:pointer;border:none;font-family:inherit}
+.ftab.a{background:var(--gm);color:#fff;font-weight:700}
+.ftab:not(.a){background:#fff;color:var(--td);box-shadow:0 2px 8px var(--shadow)}
+/* PROFILE */
+.ph{background:linear-gradient(135deg,var(--gd),var(--gm));padding:30px 20px 50px;text-align:center;flex-shrink:0}
+.pav{width:80px;height:80px;border-radius:50%;background:var(--gold);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:32px;border:3px solid rgba(255,255,255,.4)}
+.pstats{margin:-24px 16px 0;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 20px var(--shadow);display:flex}
+.ps{flex:1;text-align:center}
+.ps:not(:last-child){border-left:1px solid var(--cream-dark)}
+.psn{font-size:22px;font-weight:700;color:var(--gd)}
+.psl{font-size:11px;color:var(--tl);margin-top:3px}
+.mlist{margin:16px;display:flex;flex-direction:column;gap:8px}
+.mi{background:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;box-shadow:0 2px 8px var(--shadow);border:none;font-family:inherit;text-align:right;width:100%}
+.mi-i{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.mi-t{font-size:15px;font-weight:700;color:var(--td)}
+.mi-s{font-size:12px;color:var(--tl);margin-top:2px}
+.marr{color:var(--tl);font-size:20px;margin-right:auto}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px 0 20px;border-top:1px solid var(--cream-dark);box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px;border:none;background:none;font-family:inherit}
+.ni-icon{font-size:24px}
+.ni-label{font-size:11px;color:var(--tl)}
+.ni.a .ni-label{color:var(--gm);font-weight:700}
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.mo.open{display:flex}
+.md{background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%}
+.mh{width:40px;height:4px;background:var(--cream-dark);border-radius:100px;margin:0 auto 20px}
+.mt{font-size:20px;font-weight:700;text-align:center;margin-bottom:20px}
+.mopts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mopt{background:var(--cream);border-radius:16px;padding:16px;text-align:center;cursor:pointer;border:2px solid transparent}
+.mopt.sel{border-color:var(--gm)}
+.mopt-i{font-size:28px;margin-bottom:8px}
+.mopt-t{font-size:14px;font-weight:700}
+.mopt-s{font-size:11px;color:var(--tl);margin-top:3px}
+.mbtn{width:100%;margin-top:16px;padding:16px;background:linear-gradient(135deg,var(--gm),var(--gl));color:#fff;border:none;border-radius:16px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="s-logo">
+    <div class="s-circle">
+      <div class="s-inner">
+        <div class="s-dot"></div>
+        <div class="s-ar">تكرار</div>
+        <div style="font-size:22px">📖</div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div class="s-title">تكرار</div>
+      <div class="s-sub">لحفظ القرآن وإتقانه</div>
+      <div class="s-bism" style="margin-top:8px">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    </div>
+    <button class="s-btn" id="startBtn">ابدأ رحلة الحفظ ←</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home-screen" class="screen">
+  <div class="topbar">
+    <div class="tbrow">
+      <div class="tb-logo">
+        <div class="tb-box">تكرار</div>
+        <div><div class="tb-t">تكرار</div><div class="tb-s">لحفظ القرآن وإتقانه</div></div>
+      </div>
+      <button class="ib">🔔</button>
+    </div>
+    <div class="greet">
+      <div class="greet-t">أهلاً وسهلاً، حافظ القرآن 👋</div>
+      <div class="greet-a">﴿وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ﴾</div>
+    </div>
+  </div>
+  <div class="sc">
+    <div class="stats">
+      <div class="stat"><div style="font-size:20px;margin-bottom:4px">📚</div><div class="stat-n">٧</div><div class="stat-l">أجزاء محفوظة</div></div>
+      <div class="stat"><div style="font-size:20px;margin-bottom:4px">🔥</div><div class="stat-n">١٢</div><div class="stat-l">يوم متواصل</div></div>
+      <div class="stat"><div style="font-size:20px;margin-bottom:4px">⭐</div><div class="stat-n">٤٥٢</div><div class="stat-l">آيات محفوظة</div></div>
+    </div>
+    <div class="sh"><div class="st">✨ واصل حفظك</div><div class="sl" onclick="go('memorize-screen')">ابدأ الآن</div></div>
+    <div class="pc" onclick="go('memorize-screen')">
+      <div class="pc-t">تواصل من حيث توقفت</div>
+      <div class="pc-s">سورة البقرة</div>
+      <div class="pc-d">الآية ٨٥ - الجزء الأول</div>
+      <div class="pb"><div class="pbf" style="width:35%"></div></div>
+      <div class="pp">٣٥٪ مكتملة</div>
+      <button class="pcb">تابع ▶</button>
+    </div>
+    <div class="sh"><div class="st">🎯 الوصول السريع</div></div>
+    <div class="cs">
+      <div class="mc" onclick="openModal()"><div class="mc-i">🔄</div><div class="mc-t">جلسة مراجعة</div><div class="mc-s">راجع ما حفظته</div></div>
+      <div class="mc" onclick="go('memorize-screen')"><div class="mc-b">جديد</div><div class="mc-i">📖</div><div class="mc-t">حفظ جديد</div><div class="mc-s">أضف آيات جديدة</div></div>
+      <div class="mc" onclick="go('schedule-screen')"><div class="mc-i">📅</div><div class="mc-t">جدول اليوم</div><div class="mc-s">خطتك اليومية</div></div>
+      <div class="mc" onclick="go('memorize-screen')"><div class="mc-i">🎧</div><div class="mc-t">استماع</div><div class="mc-s">اسمع مع التلاوة</div></div>
+    </div>
+    <div class="sh"><div class="st">📋 السور</div><div class="sl" onclick="go('quran-screen')">عرض الكل</div></div>
+    <div class="sl-list">
+      <div class="si" onclick="go('memorize-screen')"><div class="sn m">١</div><div class="si-info"><div class="si-name">الفاتحة</div><div class="si-ay">٧ آيات • مكية</div><div class="spm"><div class="spmf" style="width:100%"></div></div></div><div class="si-ar">الفَاتِحَة</div></div>
+      <div class="si" onclick="go('memorize-screen')"><div class="sn ip">٢</div><div class="si-info"><div class="si-name">البقرة</div><div class="si-ay">٢٨٦ آية • مدنية</div><div class="spm"><div class="spmf" style="width:35%"></div></div></div><div class="si-ar">البَقَرَة</div></div>
+      <div class="si"><div class="sn">٣</div><div class="si-info"><div class="si-name">آل عمران</div><div class="si-ay">٢٠٠ آية • مدنية</div><div class="spm"><div class="spmf" style="width:0%"></div></div></div><div class="si-ar">آلُ عِمرَان</div></div>
+      <div class="si"><div class="sn">٤</div><div class="si-info"><div class="si-name">النساء</div><div class="si-ay">١٧٦ آية • مدنية</div><div class="spm"><div class="spmf" style="width:0%"></div></div></div><div class="si-ar">النِّسَاء</div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- MEMORIZE + AUDIO -->
+<div id="memorize-screen" class="screen">
+  <div class="mtbar">
+    <button class="bb" onclick="go('home-screen')">←</button>
+    <div style="flex:1">
+      <div style="color:#fff;font-size:18px;font-weight:700" id="surah-title">سورة البقرة</div>
+      <div style="color:var(--gold-light);font-size:13px" id="ayah-detail">الآية ٨٥ من ٢٨٦</div>
+    </div>
+    <button class="ib" onclick="go('reciter-screen')">🎙️</button>
+  </div>
+  <div class="sc">
+
+    <!-- AUDIO PLAYER -->
+    <div class="player" style="margin-top:16px">
+      <div class="player-top">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <div class="player-info">
+          <div class="player-reciter" id="reciter-name">الشيخ مشاري العفاسي</div>
+          <div class="player-ayah" id="player-ayah-label">سورة البقرة - الآية ٨٥</div>
+          <div class="player-status" id="player-status">اضغط للاستماع</div>
+        </div>
+      </div>
+      <div class="progress-wrap" id="prog-wrap" onclick="seekAudio(event)">
+        <div class="progress-fill" id="prog-fill"></div>
+        <div class="progress-thumb" id="prog-thumb"></div>
+      </div>
+      <div class="time-row">
+        <span id="cur-time">0:00</span>
+        <span id="dur-time">--:--</span>
+      </div>
+      <!-- Auto-repeat -->
+      <div style="margin-top:14px">
+        <div class="player-label">🔁 تكرار تلقائي للآية</div>
+        <div class="repeat-select">
+          <button class="rsel-btn" onclick="setAutoRepeat(1,this)">مرة</button>
+          <button class="rsel-btn active" onclick="setAutoRepeat(3,this)">٣ مرات</button>
+          <button class="rsel-btn" onclick="setAutoRepeat(5,this)">٥ مرات</button>
+          <button class="rsel-btn" onclick="setAutoRepeat(7,this)">٧ مرات</button>
+          <button class="rsel-btn" onclick="setAutoRepeat(0,this)">مستمر</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AYAH TEXT -->
+    <div class="ac">
+      <div class="an" id="ayah-num">٨٥</div>
+      <div class="at" id="ayah-text">ثُمَّ أَنتُمْ هَـٰٓؤُلَآءِ تَقْتُلُونَ أَنفُسَكُمْ وَتُخْرِجُونَ فَرِيقًا مِّنكُم مِّن دِيَـٰرِهِمْ تَظَـٰهَرُونَ عَلَيْهِم بِالْإِثْمِ وَالْعُدْوَٰنِ</div>
+      <div class="atr" id="ayah-trans">تعاونون على إخراج فريق من إخوانكم من ديارهم بالإثم والعدوان</div>
+    </div>
+
+    <!-- REPEAT COUNTER -->
+    <div class="rc">
+      <div class="rl">🔄 عدد مرات الحفظ</div>
+      <div class="rrow">
+        <button class="rb" onclick="changeRepeat(-1)">−</button>
+        <div><div class="rcount" id="repeat-count">٣</div><div style="font-size:13px;color:var(--tl);text-align:center">من أصل ٧</div></div>
+        <button class="rb" onclick="changeRepeat(1)">+</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="acts">
+      <button class="ab ou" onclick="prevAyah()">← السابقة</button>
+      <button class="ab pr" onclick="nextAyah()">حفظت ✓</button>
+      <button class="ab se" onclick="nextAyah()">التالية →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECITER SELECT -->
+<div id="reciter-screen" class="screen">
+  <div class="topbar">
+    <div class="tbrow">
+      <button class="bb" onclick="go('memorize-screen')" style="background:rgba(255,255,255,.2)">←</button>
+      <div style="color:#fff;font-size:18px;font-weight:700;margin-right:10px">اختر القارئ</div>
+      <div style="width:40px"></div>
+    </div>
+  </div>
+  <div class="sc" style="padding-top:16px">
+    <div class="reciter-list" id="reciter-list">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="schedule-screen" class="screen">
+  <div class="topbar">
+    <div class="tbrow">
+      <div style="color:#fff;font-size:20px;font-weight:700">📅 جدول اليوم</div>
+      <button class="ib">➕</button>
+    </div>
+  </div>
+  <div class="sc" style="padding-top:16px">
+    <div class="sb">
+      <div style="font-size:40px">🔥</div>
+      <div style="flex:1"><div style="font-size:28px;font-weight:700;color:#fff">١٢ يومًا</div><div style="color:rgba(255,255,255,.85);font-size:14px">سلسلة حفظ متواصلة!</div></div>
+      <div style="font-size:24px">🏆</div>
+    </div>
+    <div class="scard">
+      <div style="font-size:13px;color:var(--tl)">الأحد، ٢١ يونيو ٢٠٢٦</div>
+      <div style="font-size:17px;font-weight:700;margin:4px 0">📋 مهام اليوم</div>
+      <div class="ti"><button class="tc dn" onclick="toggleTask(this)">✓</button><div style="flex:1"><div style="font-size:15px;font-weight:600">ورد الصبح</div><div style="font-size:12px;color:var(--tl)">البقرة ٨٠-٨٤</div></div><div style="font-size:12px;color:var(--gold-dark);font-weight:600">بعد الفجر</div></div>
+      <div class="ti"><button class="tc dn" onclick="toggleTask(this)">✓</button><div style="flex:1"><div style="font-size:15px;font-weight:600">حفظ جديد</div><div style="font-size:12px;color:var(--tl)">البقرة ٨٥-٨٧</div></div><div style="font-size:12px;color:var(--gold-dark);font-weight:600">الضحى</div></div>
+      <div class="ti"><button class="tc pn" onclick="toggleTask(this)"></button><div style="flex:1"><div style="font-size:15px;font-weight:600">مراجعة أسبوعية</div><div style="font-size:12px;color:var(--tl)">البقرة ١-٥٠</div></div><div style="font-size:12px;color:var(--gold-dark);font-weight:600">بعد العصر</div></div>
+      <div class="ti"><button class="tc pn" onclick="toggleTask(this)"></button><div style="flex:1"><div style="font-size:15px;font-weight:600">ورد المساء</div><div style="font-size:12px;color:var(--tl)">الفاتحة + آية الكرسي</div></div><div style="font-size:12px;color:var(--gold-dark);font-weight:600">بعد المغرب</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- QURAN -->
+<div id="quran-screen" class="screen">
+  <div class="topbar">
+    <div class="tbrow">
+      <div style="color:#fff;font-size:20px;font-weight:700">📖 القرآن الكريم</div>
+      <button class="ib">🔍</button>
+    </div>
+  </div>
+  <div class="sc" style="padding-top:16px">
+    <div class="srch"><span style="font-size:18px;color:var(--tl)">🔍</span><input placeholder="ابحث عن سورة أو آية..."></div>
+    <div class="ftabs">
+      <button class="ftab a">الكل</button>
+      <button class="ftab">محفوظة ✓</button>
+      <button class="ftab">قيد الحفظ</button>
+      <button class="ftab">لم تُحفظ</button>
+    </div>
+    <div class="sl-list">
+      <div class="si" onclick="go('memorize-screen')"><div class="sn m">١</div><div class="si-info"><div class="si-name">الفاتحة</div><div class="si-ay">٧ آيات • مكية</div><div class="spm"><div class="spmf" style="width:100%"></div></div></div><div class="si-ar">الفَاتِحَة</div></div>
+      <div class="si" onclick="go('memorize-screen')"><div class="sn ip">٢</div><div class="si-info"><div class="si-name">البقرة</div><div class="si-ay">٢٨٦ آية • مدنية</div><div class="spm"><div class="spmf" style="width:35%"></div></div></div><div class="si-ar">البَقَرَة</div></div>
+      <div class="si"><div class="sn">٣</div><div class="si-info"><div class="si-name">آل عمران</div><div class="si-ay">٢٠٠ آية</div><div class="spm"><div class="spmf" style="width:0%"></div></div></div><div class="si-ar">آلُ عِمرَان</div></div>
+      <div class="si"><div class="sn">٤</div><div class="si-info"><div class="si-name">النساء</div><div class="si-ay">١٧٦ آية</div><div class="spm"><div class="spmf" style="width:0%"></div></div></div><div class="si-ar">النِّسَاء</div></div>
+      <div class="si"><div class="sn m">٣٦</div><div class="si-info"><div class="si-name">يس</div><div class="si-ay">٨٣ آية • مكية</div><div class="spm"><div class="spmf" style="width:100%"></div></div></div><div class="si-ar">يَس</div></div>
+      <div class="si"><div class="sn m">٦٧</div><div class="si-info"><div class="si-name">الملك</div><div class="si-ay">٣٠ آية • مكية</div><div class="spm"><div class="spmf" style="width:100%"></div></div></div><div class="si-ar">المُلك</div></div>
+      <div class="si"><div class="sn m">١١٢</div><div class="si-info"><div class="si-name">الإخلاص</div><div class="si-ay">٤ آيات • مكية</div><div class="spm"><div class="spmf" style="width:100%"></div></div></div><div class="si-ar">الإِخلَاص</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile-screen" class="screen">
+  <div class="ph">
+    <div class="pav">👤</div>
+    <div style="color:#fff;font-size:22px;font-weight:700">حافظ القرآن</div>
+    <div style="color:var(--gold-light);font-size:14px;margin-top:4px">حافظ منذ رمضان ١٤٤٥</div>
+  </div>
+  <div class="sc">
+    <div class="pstats" style="margin-top:0;transform:translateY(-24px)">
+      <div class="ps"><div class="psn">٧</div><div class="psl">أجزاء</div></div>
+      <div class="ps"><div class="psn">١٢</div><div class="psl">سلسلة</div></div>
+      <div class="ps"><div class="psn">٤٥٢</div><div class="psl">آية</div></div>
+    </div>
+    <div class="mlist">
+      <button class="mi" onclick="go('reciter-screen')"><div class="mi-i" style="background:rgba(45,107,71,.1)">🎧</div><div><div class="mi-t">القارئ المفضل</div><div class="mi-s" id="current-reciter-label">مشاري العفاسي</div></div><div class="marr">›</div></button>
+      <button class="mi"><div class="mi-i" style="background:rgba(45,107,71,.1)">🎯</div><div><div class="mi-t">الهدف اليومي</div><div class="mi-s">٥ آيات يومياً</div></div><div class="marr">›</div></button>
+      <button class="mi"><div class="mi-i" style="background:rgba(200,169,81,.1)">🏆</div><div><div class="mi-t">الإنجازات</div><div class="mi-s">٨ شارات مكتسبة</div></div><div class="marr">›</div></button>
+      <button class="mi"><div class="mi-i" style="background:rgba(255,107,53,.1)">📊</div><div><div class="mi-t">إحصائيات التقدم</div><div class="mi-s">تفاصيل رحلة حفظك</div></div><div class="marr">›</div></button>
+      <button class="mi"><div class="mi-i" style="background:rgba(100,100,200,.1)">🔔</div><div><div class="mi-t">التذكيرات</div><div class="mi-s">الفجر، الضحى، العصر</div></div><div class="marr">›</div></button>
+    </div>
+    <div style="text-align:center;padding:20px;color:var(--tl);font-size:12px">تكرار • نسخة ٣.٠<br><span style="font-family:'Amiri',serif;font-size:14px;color:var(--gold-dark)">﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾</span></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+  <button class="ni a" onclick="go('home-screen')"><span class="ni-icon">🏠</span><span class="ni-label">الرئيسية</span></button>
+  <button class="ni" onclick="go('quran-screen')"><span class="ni-icon">📖</span><span class="ni-label">القرآن</span></button>
+  <button class="ni" onclick="go('memorize-screen')"><span class="ni-icon">🔄</span><span class="ni-label">الحفظ</span></button>
+  <button class="ni" onclick="go('schedule-screen')"><span class="ni-icon">📅</span><span class="ni-label">الجدول</span></button>
+  <button class="ni" onclick="go('profile-screen')"><span class="ni-icon">👤</span><span class="ni-label">حسابي</span></button>
+</nav>
+
+<!-- MODAL -->
+<div class="mo" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="md">
+    <div class="mh"></div>
+    <div class="mt">اختر نوع الجلسة</div>
+    <div class="mopts">
+      <div class="mopt sel" onclick="selOpt(this)"><div class="mopt-i">🆕</div><div class="mopt-t">حفظ جديد</div><div class="mopt-s">تعلم آيات جديدة</div></div>
+      <div class="mopt" onclick="selOpt(this)"><div class="mopt-i">🔄</div><div class="mopt-t">مراجعة</div><div class="mopt-s">راجع ما حفظته</div></div>
+      <div class="mopt" onclick="selOpt(this)"><div class="mopt-i">🧪</div><div class="mopt-t">اختبار</div><div class="mopt-s">اختبر نفسك</div></div>
+      <div class="mopt" onclick="selOpt(this)"><div class="mopt-i">🎧</div><div class="mopt-t">استماع</div><div class="mopt-s">استمع وتابع</div></div>
+    </div>
+    <button class="mbtn" onclick="closeModal();go('memorize-screen')">ابدأ الجلسة ▶</button>
+  </div>
+</div>
+
+<script>
+// ===== RECITERS =====
+const RECITERS = [
+  { id:'Alafasy',     name:'مشاري راشد العفاسي',    style:'مرتل',    url:'https://everyayah.com/data/Alafasy_128kbps/' },
+  { id:'Husary',      name:'محمود خليل الحصري',     style:'مرتل مجود', url:'https://everyayah.com/data/Husary_128kbps/' },
+  { id:'AbdulBaset',  name:'عبد الباسط عبد الصمد', style:'مجود',    url:'https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/' },
+  { id:'Minshawi',    name:'محمد صديق المنشاوي',   style:'مرتل',    url:'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
+  { id:'Sudais',      name:'عبد الرحمن السديس',     style:'حفص',     url:'https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/' },
+  { id:'Ghamdi',      name:'سعد الغامدي',           style:'مرتل',    url:'https://everyayah.com/data/Ghamadi_40kbps/' },
+];
+let curReciter = 0;
+
+// ===== AUDIO STATE =====
+let audio = new Audio();
+let playing = false;
+let autoRepeat = 3;
+let repeatsDone = 0;
+let curSurah = 2, curAyah = 85;
+let progressTimer = null;
+
+function ayahUrl(surah, ayah, reciterIdx) {
+  const s = String(surah).padStart(3,'0');
+  const a = String(ayah).padStart(3,'0');
+  return RECITERS[reciterIdx].url + s + a + '.mp3';
+}
+
+function loadAyah(surah, ayah, autoPlay) {
+  stopAudio();
+  curSurah = surah; curAyah = ayah;
+  audio = new Audio();
+  audio.src = ayahUrl(surah, ayah, curReciter);
+  audio.preload = 'auto';
+  setStatus('جاري التحميل...');
+  audio.oncanplay = () => { setStatus('جاهز للتشغيل'); updateDur(); if(autoPlay) startPlay(); };
+  audio.onerror = () => setStatus('⚠️ تحقق من الاتصال بالإنترنت');
+  audio.ontimeupdate = updateProgress;
+  audio.onended = onAyahEnd;
+}
+
+function startPlay() {
+  audio.play().then(()=>{
+    playing = true;
+    document.getElementById('playBtn').classList.add('playing');
+    document.getElementById('playBtn').textContent = '⏸';
+    setStatus('▶ يُشغَّل الآن');
+  }).catch(e => setStatus('اضغط ▶ للتشغيل'));
+}
+
+function stopAudio() {
+  if (progressTimer) { clearInterval(progressTimer); progressTimer=null; }
+  audio.pause();
+  playing = false;
+  document.getElementById('playBtn').classList.remove('playing');
+  document.getElementById('playBtn').textContent = '▶';
+}
+
+function togglePlay() {
+  if (!audio.src) { loadAyah(curSurah, curAyah, true); return; }
+  if (playing) {
+    audio.pause(); playing=false;
+    document.getElementById('playBtn').classList.remove('playing');
+    document.getElementById('playBtn').textContent = '▶';
+    setStatus('متوقف مؤقتاً');
+  } else {
+    startPlay();
+  }
+}
+
+function onAyahEnd() {
+  repeatsDone++;
+  if (autoRepeat === 0 || repeatsDone < autoRepeat) {
+    audio.currentTime = 0;
+    startPlay();
+    setStatus(`🔁 التكرار ${toAr(repeatsDone+1)} من ${autoRepeat===0?'∞':toAr(autoRepeat)}`);
+  } else {
+    repeatsDone = 0;
+    playing = false;
+    document.getElementById('playBtn').classList.remove('playing');
+    document.getElementById('playBtn').textContent = '▶';
+    setStatus('✅ انتهى التشغيل');
+  }
+}
+
+function updateProgress() {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-thumb').style.left = pct + '%';
+  document.getElementById('cur-time').textContent = fmtTime(audio.currentTime);
+}
+
+function updateDur() {
+  if (audio.duration) document.getElementById('dur-time').textContent = fmtTime(audio.duration);
+}
+
+function seekAudio(e) {
+  const wrap = document.getElementById('prog-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (audio.duration) { audio.currentTime = pct * audio.duration; updateProgress(); }
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return m+':'+(sec<10?'0':'')+sec;
+}
+
+function setStatus(txt) { document.getElementById('player-status').textContent = txt; }
+
+function setAutoRepeat(n, btn) {
+  autoRepeat = n; repeatsDone = 0;
+  document.querySelectorAll('.rsel-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== RECITERS UI =====
+function buildReciterList() {
+  const list = document.getElementById('reciter-list');
+  list.innerHTML = RECITERS.map((r,i) => `
+    <div class="reciter-item ${i===curReciter?'selected':''}" onclick="selectReciter(${i})">
+      <div class="reciter-icon">🎙️</div>
+      <div><div class="reciter-name">${r.name}</div><div class="reciter-style">${r.style}</div></div>
+      ${i===curReciter?'<div class="reciter-check">✓</div>':''}
+    </div>`).join('');
+}
+
+function selectReciter(i) {
+  curReciter = i;
+  document.getElementById('reciter-name').textContent = RECITERS[i].name;
+  document.getElementById('current-reciter-label').textContent = RECITERS[i].name;
+  stopAudio();
+  loadAyah(curSurah, curAyah, false);
+  buildReciterList();
+  setTimeout(()=>go('memorize-screen'), 400);
+}
+
+// ===== NAVIGATION =====
+const NAV_SCREENS = ['home-screen','quran-screen','memorize-screen','schedule-screen','profile-screen'];
+const NAV_MAP = {'home-screen':0,'quran-screen':1,'memorize-screen':2,'schedule-screen':3,'profile-screen':4};
+const ALL = ['splash','home-screen','memorize-screen','schedule-screen','quran-screen','profile-screen','reciter-screen'];
+
+function go(id) {
+  ALL.forEach(s => { const e=document.getElementById(s); if(e) e.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  document.getElementById('bnav').style.display = (id==='splash') ? 'none' : 'flex';
+  if (NAV_MAP[id] !== undefined) {
+    document.querySelectorAll('.ni').forEach((n,i)=>n.classList.toggle('a', i===NAV_MAP[id]));
+  }
+  if (id === 'memorize-screen' && !audio.src) loadAyah(curSurah, curAyah, false);
+  if (id === 'reciter-screen') buildReciterList();
+}
+
+document.getElementById('startBtn').onclick = () => go('home-screen');
+document.getElementById('bnav').style.display = 'none';
+
+// ===== ARABIC NUMBERS =====
+const AN = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toAr(n) { return String(n).split('').map(d=>AN[+d]||d).join(''); }
+
+// ===== REPEAT COUNTER =====
+let repeatCount = 3;
+const TOTAL = 7;
+function initDots() {
+  const c = document.getElementById('dots'); c.innerHTML='';
+  for(let i=1;i<=TOTAL;i++){
+    const d=document.createElement('div');
+    d.className='dot'+(i<repeatCount?' done':i===repeatCount?' cur':'');
+    d.textContent=i; c.appendChild(d);
+  }
+}
+initDots();
+function changeRepeat(d){repeatCount=Math.max(1,Math.min(TOTAL,repeatCount+d));document.getElementById('repeat-count').textContent=toAr(repeatCount);initDots();}
+
+// ===== AYAH NAV =====
+const AYAHS = {
+  '2:85': { ar:'ثُمَّ أَنتُمْ هَـٰٓؤُلَآءِ تَقْتُلُونَ أَنفُسَكُمْ وَتُخْرِجُونَ فَرِيقًا مِّنكُم مِّن دِيَـٰرِهِمْ تَظَـٰهَرُونَ عَلَيْهِم بِالْإِثْمِ وَالْعُدْوَٰنِ', tr:'تعاونون على إخراج فريق من إخوانكم من ديارهم بالإثم والعدوان' },
+  '2:86': { ar:'أُو۟لَـٰٓئِكَ ٱلَّذِينَ ٱشْتَرَوُا۟ ٱلْحَيَوٰةَ ٱلدُّنْيَا بِٱلْـَٔاخِرَةِ ۖ فَلَا يُخَفَّفُ عَنْهُمُ ٱلْعَذَابُ وَلَا هُمْ يُنصَرُونَ', tr:'هؤلاء الذين اشتروا الحياة الدنيا بالآخرة فلا يخفف عنهم العذاب ولا هم ينصرون' },
+  '2:87': { ar:'وَلَقَدْ ءَاتَيْنَا مُوسَى ٱلْكِتَـٰبَ وَقَفَّيْنَا مِنۢ بَعْدِهِۦ بِٱلرُّسُلِ ۖ وَءَاتَيْنَا عِيسَى ٱبْنَ مَرْيَمَ ٱلْبَيِّنَـٰتِ وَأَيَّدْنَـٰهُ بِرُوحِ ٱلْقُدُسِ', tr:'ولقد آتينا موسى الكتاب وأرسلنا الرسل من بعده وآتينا عيسى ابن مريم البينات وأيدناه بروح القدس' },
+  '2:88': { ar:'وَقَالُوا۟ قُلُوبُنَا غُلْفٌ ۚ بَل لَّعَنَهُمُ ٱللَّهُ بِكُفْرِهِمْ فَقَلِيلًا مَّا يُؤْمِنُونَ', tr:'وقالوا قلوبنا في أكنة مما تدعونا إليه، بل طبع الله عليها بسبب كفرهم' },
+};
+
+function updateAyahUI() {
+  const key = `${curSurah}:${curAyah}`;
+  const data = AYAHS[key] || { ar:'...', tr:'...' };
+  document.getElementById('ayah-num').textContent = toAr(curAyah);
+  document.getElementById('ayah-text').textContent = data.ar;
+  document.getElementById('ayah-trans').textContent = data.tr;
+  document.getElementById('ayah-detail').textContent = `الآية ${toAr(curAyah)} من ٢٨٦`;
+  document.getElementById('player-ayah-label').textContent = `سورة البقرة - الآية ${toAr(curAyah)}`;
+  repeatsDone = 0;
+}
+
+function nextAyah() {
+  curAyah++; updateAyahUI();
+  loadAyah(curSurah, curAyah, true);
+  repeatCount=1; document.getElementById('repeat-count').textContent=toAr(1); initDots();
+}
+function prevAyah() {
+  if(curAyah>1){curAyah--;updateAyahUI();loadAyah(curSurah,curAyah,false);}
+}
+
+// ===== TASKS =====
+function toggleTask(btn){
+  const dn=btn.classList.contains('dn');
+  btn.classList.toggle('dn',!dn); btn.classList.toggle('pn',dn);
+  btn.textContent=dn?'':'✓';
+}
+
+// ===== MODAL =====
+function openModal(){document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function selOpt(el){el.closest('.mopts').querySelectorAll('.mopt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+
+// ===== SERVICE WORKER =====
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
